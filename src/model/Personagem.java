@@ -37,4 +37,8 @@ public abstract class Personagem {
     }
 
     public abstract int atacar();
+
+    public int getPontosDisponiveis() {
+        return 0;
+    }
 }

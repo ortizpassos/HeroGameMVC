@@ -1,14 +1,15 @@
 package controller;
 
 import model.Heroi;
+import model.Lutador;
 
 import java.util.Random;
 import java.util.Scanner;
 
 public class BatalhaController {
 
-    private final Heroi jogador;
-    private final Heroi inimigo;
+    private final Heroi jogador; // jogador sempre é herói que pode evoluir
+    private final Lutador inimigo; // inimigo pode ser Deus ou outro herói futuramente
     private final Scanner scanner;
     private final Random random = new Random();
 
@@ -21,7 +22,7 @@ public class BatalhaController {
 
     private enum Acao { ATACAR, ESPECIAL, DEFENDER, FUGIR }
 
-    public BatalhaController(Heroi jogador, Heroi inimigo, Scanner scanner) {
+    public BatalhaController(Heroi jogador, Lutador inimigo, Scanner scanner) {
         this.jogador = jogador;
         this.inimigo = inimigo;
         this.scanner = scanner;
@@ -41,8 +42,8 @@ public class BatalhaController {
 
             if (acaoJogador == Acao.FUGIR) {
                 if (tentarFuga(jogador, inimigo)) {
-                    System.out.println(VERMELHO + "Você fugiu da batalha! Isso conta como derrota." + RESET);
-                    return false; // Fugir = derrota
+                    System.out.println(VERMELHO + "Você fugiu da batalha! Conta como derrota." + RESET);
+                    return false;
                 } else {
                     System.out.println(VERMELHO + "Fuga falhou!" + RESET);
                 }
@@ -50,16 +51,15 @@ public class BatalhaController {
 
             if (acaoInimigo == Acao.FUGIR) {
                 if (tentarFuga(inimigo, jogador)) {
-                    System.out.println(VERDE + inimigo.getNome() + " fugiu. Vitória técnica." + RESET);
+                    System.out.println(VERDE + inimigo.getNome() + " recuou. Vitória técnica." + RESET);
+                    recompensarJogador();
                     return true;
                 }
             }
 
-            // Determinar ordem (agilidade)
             boolean jogadorPrimeiro = jogador.getAgilidade() >= inimigo.getAgilidade();
 
             resolverTurno(jogadorPrimeiro, acaoJogador, acaoInimigo, jogadorDefendendo, inimigoDefendendo);
-
         }
 
         if (jogador.estaVivo()) {
@@ -87,7 +87,7 @@ public class BatalhaController {
         }
     }
 
-    private void executarAcao(Heroi atacante, Heroi defensor, Acao acao, boolean defensorDefendendo) {
+    private void executarAcao(Lutador atacante, Lutador defensor, Acao acao, boolean defensorDefendendo) {
         if (!atacante.estaVivo() || !defensor.estaVivo()) return;
 
         switch (acao) {
@@ -101,18 +101,16 @@ public class BatalhaController {
                     realizarAtaque(atacante, defensor, defensorDefendendo, false);
                 }
             }
-            case DEFENDER -> System.out.println(ROXO + atacante.getNome() + " se defende." + RESET);
-            case FUGIR -> {
-                // Tratado antes
-            }
+            case DEFENDER -> System.out.println(ROXO + atacante.getNome() + " ergue sua guarda." + RESET);
+            case FUGIR -> { /* já tratado antes */ }
         }
     }
 
-    private void realizarAtaque(Heroi atacante, Heroi defensor, boolean defensorDefendendo, boolean especial) {
-        int ataqueBase = atacante.atacar();
+    private void realizarAtaque(Lutador atacante, Lutador defensor, boolean defensorDefendendo, boolean especial) {
+        int ataqueBase = especial ? atacante.ataqueEspecialBase() : atacante.atacar();
         if (especial) {
-            ataqueBase += (int)((atacante.getForca() + atacante.getInteligencia()) * 0.6);
-            System.out.println(ROXO + atacante.getNome() + " usa ESPECIAL!" + RESET);
+            ataqueBase += random.nextInt(6); // pequena variação
+            System.out.println(ROXO + atacante.getNome() + " desencadeia um PODER ESPECIAL!" + RESET);
         }
         int defesa = defensor.calcularDefesa();
         if (defensorDefendendo) defesa *= 2;
@@ -120,7 +118,7 @@ public class BatalhaController {
         int danoLiquido = ataqueBase - defesa;
         if (danoLiquido < 0) danoLiquido = 0;
         if (danoLiquido == 0) {
-            System.out.println(AMARELO + defensor.getNome() + " anulou o ataque de " + atacante.getNome() + "." + RESET);
+            System.out.println(AMARELO + defensor.getNome() + " neutraliza o golpe de " + atacante.getNome() + "." + RESET);
         } else {
             defensor.aplicarDano(danoLiquido);
             System.out.println(VERDE + atacante.getNome() + " causa " + danoLiquido +
@@ -128,7 +126,7 @@ public class BatalhaController {
         }
     }
 
-    private boolean tentarFuga(Heroi quemFoge, Heroi oponente) {
+    private boolean tentarFuga(Lutador quemFoge, Lutador oponente) {
         int chance = 40 + (quemFoge.getAgilidade() - oponente.getAgilidade()) * 5;
         if (chance < 10) chance = 10;
         if (chance > 90) chance = 90;
@@ -160,10 +158,9 @@ public class BatalhaController {
     }
 
     private void exibirStatus() {
-        System.out.println(AZUL + "\nStatus:");
+        System.out.println(AZUL + "\nStatus:" + RESET);
         System.out.printf("%s Vida: %d/%d PA:%d%n", jogador.getNome(), jogador.getVidaAtual(), jogador.getVidaMaxima(), jogador.getPontosAcao());
         System.out.printf("%s Vida: %d/%d PA:%d%n", inimigo.getNome(), inimigo.getVidaAtual(), inimigo.getVidaMaxima(), inimigo.getPontosAcao());
-        System.out.print(RESET);
     }
 
     private void recompensarJogador() {

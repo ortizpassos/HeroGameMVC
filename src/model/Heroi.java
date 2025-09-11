@@ -3,7 +3,7 @@ package model;
 import java.util.HashMap;
 import java.util.Map;
 
-public abstract class Heroi {
+public abstract class Heroi implements Lutador {
     private final String nome;
     private int pontosDisponiveis = 10;
 
@@ -114,5 +114,11 @@ public abstract class Heroi {
         mapa.put("pontosAcao", pontosAcao);
         mapa.put("pontosDisponiveis", pontosDisponiveis);
         return mapa;
+    }
+
+    public int ataqueEspecialBase() {
+        // Especial do herói enfatiza força e inteligência, com suporte da agilidade
+        double valor = (getForca() * 1.2) + (getInteligencia() * 0.8) + (getAgilidade() * 0.5);
+        return (int)Math.round(valor);
     }
 }

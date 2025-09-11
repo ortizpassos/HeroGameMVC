@@ -1,7 +1,9 @@
 package controller;
 
 import model.Heroi;
+import model.Lutador;
 import model.deuses.Ares;
+import model.deuses.Atena;
 import model.deuses.Poseidon;
 import model.deuses.Hades;
 import model.deuses.Zeus;
@@ -30,15 +32,16 @@ public class TorreController {
 
         System.out.println(VERDE + "\nVocê inicia a ascensão enfrentando os deuses!" + RESET);
 
-        List<Heroi> deuses = Arrays.asList(
+        List<Lutador> deuses = Arrays.asList(
             new Ares(),
+            new Atena(),
             new Poseidon(),
             new Hades(),
             new Zeus()
         );
 
         int andar = 1;
-        for (Heroi deus : deuses) {
+        for (Lutador deus : deuses) {
             System.out.println(ROXO + "\n===== ANDAR " + andar + " =====" + RESET);
             System.out.println(AZUL + "Você enfrenta: " + deus.getNome() + RESET);
 

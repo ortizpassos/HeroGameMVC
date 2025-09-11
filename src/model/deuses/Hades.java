@@ -1,16 +1,10 @@
 package model.deuses;
 
-import model.Deus;
-import java.util.Random;
+import model.Heroi;
 
-public class Hades extends Deus {
-    private Random rng = new Random();
-
-    public Hades() { super("Hades", 100, 20, 7); }
-
-    @Override
-    public int atacar() {
-        System.out.println("💀 Hades invoca almas sombrias!");
-        return getAtaque() + rng.nextInt(8);
+public class Hades extends Heroi {
+    public Hades() {
+        super("Hades", 9, 6, 7, 8, 110, 8);
     }
 }
+

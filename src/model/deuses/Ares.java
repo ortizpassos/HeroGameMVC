@@ -1,16 +1,10 @@
 package model.deuses;
 
-import model.Deus;
-import java.util.Random;
+import model.Heroi;
 
-public class Ares extends Deus {
-    private Random rng = new Random();
-
-    public Ares() { super("Ares", 90, 18, 6); }
-
-    @Override
-    public int atacar() {
-        System.out.println("🔥 Ares golpeia furiosamente!");
-        return getAtaque() + rng.nextInt(6);
+public class Ares extends Heroi {
+    public Ares() {
+        super("Ares", 7, 5, 3, 6, 80, 6);
     }
 }
+

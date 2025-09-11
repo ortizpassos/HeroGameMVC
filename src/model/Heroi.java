@@ -40,34 +40,48 @@ public abstract class Heroi {
     public int getVidaAtual() { return vidaAtual; }
     public int getPontosAcao() { return pontosAcao; }
 
-    // ---- Métodos requeridos pela BatalhaController ----
-    public int getVida() {
-        return vidaAtual;
-    }
-
+    public int getVida() { return vidaAtual; }
     public void setVida(int vida) {
         if (vida < 0) vida = 0;
         if (vida > vidaMaxima) vida = vidaMaxima;
         this.vidaAtual = vida;
     }
+    public boolean estaVivo() { return vidaAtual > 0; }
 
-    public boolean estaVivo() {
-        return vidaAtual > 0;
+    // Cálculos básicos
+    public int calcularAtaqueBase() {
+        return forca + (agilidade / 2);
+    }
+
+    public int calcularDefesa() {
+        return constituicao + (agilidade / 3);
     }
 
     public int atacar() {
-        // Cálculo simples: força + variação leve
-        return forca + (int)(Math.random() * 4); // 0..3
+        return calcularAtaqueBase() + (int)(Math.random() * 4); // variação 0..3
     }
-    // ---------------------------------------------------
+
+    public void aplicarDano(int dano) {
+        if (dano < 0) dano = 0;
+        setVida(vidaAtual - dano);
+    }
 
     public void adicionarPontosAcao(int qtd) {
         if (qtd > 0) this.pontosAcao += qtd;
     }
 
+    public void gastarPontosAcao(int qtd) {
+        if (qtd <= 0) return;
+        if (pontosAcao >= qtd) pontosAcao -= qtd;
+    }
+
     public void curar(int qtd) {
         if (qtd <= 0) return;
         setVida(vidaAtual + qtd);
+    }
+
+    public void adicionarPontosDisponiveis(int qtd) {
+        if (qtd > 0) this.pontosDisponiveis += qtd;
     }
 
     public void distribuirPontos(String atributo, int quantidade) {

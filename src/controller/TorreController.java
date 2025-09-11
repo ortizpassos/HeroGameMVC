@@ -1,15 +1,15 @@
 package controller;
 
 import model.Heroi;
-import model.herois.Hercules;
-import model.herois.Perseu;
-import model.herois.Aquiles;
+import model.deuses.Ares;
+import model.deuses.Poseidon;
+import model.deuses.Hades;
+import model.deuses.Zeus;
 
 import java.util.*;
 
 public class TorreController {
     private Heroi jogador;
-    private List<Heroi> inimigos;
     private Scanner scanner;
 
     private static final String RESET = "\u001B[0m";
@@ -17,46 +17,48 @@ public class TorreController {
     private static final String VERMELHO = "\u001B[31m";
     private static final String AMARELO = "\u001B[33m";
     private static final String AZUL = "\u001B[34m";
+    private static final String ROXO = "\u001B[35m";
 
     public TorreController(Heroi jogador, Scanner scanner) {
         this.jogador = jogador;
         this.scanner = scanner;
-        this.inimigos = new ArrayList<>();
-        inimigos.add(new Hercules());
-        inimigos.add(new Perseu());
-        inimigos.add(new Aquiles());
-        inimigos.removeIf(i -> i.getNome().equals(jogador.getNome()));
     }
 
     public void iniciarTorre() {
         System.out.println(AZUL + "\nDistribua seus pontos de atributos!" + RESET);
         distribuirPontosJogador(jogador);
 
-        System.out.println(VERDE + "\nVocê escolheu: " + jogador.getNome() + RESET);
-        System.out.println(AMARELO + "Iniciando a subida na torre...\n" + RESET);
+        System.out.println(VERDE + "\nVocê inicia a ascensão enfrentando os deuses!" + RESET);
 
-        List<Heroi> inimigosRestantes = new ArrayList<>(inimigos);
-        Random random = new Random();
+        List<Heroi> deuses = Arrays.asList(
+            new Ares(),
+            new Poseidon(),
+            new Hades(),
+            new Zeus()
+        );
+
         int andar = 1;
+        for (Heroi deus : deuses) {
+            System.out.println(ROXO + "\n===== ANDAR " + andar + " =====" + RESET);
+            System.out.println(AZUL + "Você enfrenta: " + deus.getNome() + RESET);
 
-        while (!inimigosRestantes.isEmpty()) {
-            Heroi inimigo = inimigosRestantes.remove(random.nextInt(inimigosRestantes.size()));
-            System.out.println(AZUL + "Andar " + andar + ": Você encontrou " + inimigo.getNome() + "!" + RESET);
+            BatalhaController batalha = new BatalhaController(jogador, deus, scanner);
+            boolean venceu = batalha.iniciar();
 
-            boolean venceu = true; // Placeholder
-
-            if (venceu) {
-                System.out.println(VERDE + jogador.getNome() + " venceu e sobe!\n" + RESET);
-                jogador.adicionarPontosAcao(3);
-                jogador.curar(10);
-                System.out.println(VERDE + "Vida atual: " + jogador.getAtributos().get("vidaAtual") + RESET);
-            } else {
-                System.out.println(VERMELHO + jogador.getNome() + " foi derrotado!" + RESET);
+            if (!venceu || !jogador.estaVivo()) {
+                System.out.println(VERMELHO + "Você tombou na torre." + RESET);
                 return;
+            }
+
+            if (deus instanceof Zeus) {
+                System.out.println(VERDE + "\nVocê derrotou ZEUS! Tornou-se o novo soberano do Olimpo!" + RESET);
+            } else {
+                System.out.println(AMARELO + "Você avança para o próximo patamar..." + RESET);
             }
             andar++;
         }
-        System.out.println(AMARELO + "Parabéns! Torre concluída!" + RESET);
+
+        System.out.println(VERDE + "\nTorre concluída. Glória eterna!" + RESET);
     }
 
     private void distribuirPontosJogador(Heroi jogador) {
